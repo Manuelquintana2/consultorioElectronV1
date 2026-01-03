@@ -1,0 +1,202 @@
+<div class="pacientes-container">
+  <div class="header">
+    <h2>Gestión de Pacientes</h2>
+    <button class="btn-primary" (click)="resetForm()" *ngIf="!editando">
+      Nuevo Paciente
+    </button>
+  </div>
+
+  <!-- Formulario -->
+  <div class="form-section" *ngIf="mostrandoFormulario">
+    <h3>{{ editando ? 'Editar' : 'Nuevo' }} Paciente</h3>
+    <form [formGroup]="pacienteForm" (ngSubmit)="onSubmit()" class="paciente-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nombre">Nombre Completo *</label>
+          <input 
+            type="text" 
+            id="nombre" 
+            formControlName="nombre" 
+            placeholder="Ingrese el nombre completo"
+            pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+"
+            title="Solo se permiten letras y espacios"
+          >
+          <div class="error-message" *ngIf="pacienteForm.get('nombre')?.invalid && pacienteForm.get('nombre')?.touched">
+            <span *ngIf="pacienteForm.get('nombre')?.errors?.['required']">El nombre es requerido</span>
+            <span *ngIf="pacienteForm.get('nombre')?.errors?.['pattern']">Solo se permiten letras y espacios</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="obraSocial">Obra Social *</label>
+          <input 
+            type="text" 
+            id="obraSocial" 
+            formControlName="obraSocial" 
+            placeholder="Ingrese la obra social"
+            style="text-transform: uppercase;"
+          >
+          <div class="error-message" *ngIf="pacienteForm.get('obraSocial')?.invalid && pacienteForm.get('obraSocial')?.touched">
+            <span *ngIf="pacienteForm.get('obraSocial')?.errors?.['required']">La obra social es requerida</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="telefono">Teléfono *</label>
+          <input 
+            type="tel" 
+            id="telefono" 
+            formControlName="telefono" 
+            placeholder="Ingrese el teléfono (10-11 dígitos)"
+            pattern="[0-9]{10,11}"
+            title="Ingrese entre 10 y 11 dígitos numéricos"
+          >
+          <div class="error-message" *ngIf="pacienteForm.get('telefono')?.invalid && pacienteForm.get('telefono')?.touched">
+            <span *ngIf="pacienteForm.get('telefono')?.errors?.['required']">El teléfono es requerido</span>
+            <span *ngIf="pacienteForm.get('telefono')?.errors?.['pattern']">Ingrese entre 10 y 11 dígitos numéricos</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fechaNacimiento">Fecha de Nacimiento *</label>
+          <input 
+            type="date" 
+            id="fechaNacimiento" 
+            formControlName="fechaNacimiento"
+          >
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="domicilio">Domicilio *</label>
+          <input 
+            type="text" 
+            id="domicilio" 
+            formControlName="domicilio" 
+            placeholder="Ingrese el domicilio completo"
+          >
+        </div>
+        <div class="form-group">
+          <label for="localidad">Localidad</label>
+          <input 
+            type="text" 
+            id="localidad" 
+            formControlName="localidad" 
+            placeholder="Ingrese la localidad"
+            pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]*"
+            title="Solo se permiten letras y espacios"
+          >
+          <div class="error-message" *ngIf="pacienteForm.get('localidad')?.invalid && pacienteForm.get('localidad')?.touched">
+            Solo se permiten letras y espacios
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="seccion">Sección *</label>
+        <select id="seccion" formControlName="seccion">
+          <option value="">Seleccione una sección</option>
+          <option value="Kinesiologia">Kinesiología</option>
+          <option value="Odontologia">Odontología</option>
+          <option value="Ambas">Ambas</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          class="btn-primary" 
+          [disabled]="pacienteForm.invalid || loading"
+        >
+          {{ loading ? 'Guardando...' : (editando ? 'Actualizar' : 'Crear') }}
+        </button>
+        <button 
+          type="button" 
+          class="btn-secondary" 
+          (click)="cancelarEdicion()"
+          *ngIf="editando || mostrandoFormulario"
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Lista de Pacientes -->
+  <div class="pacientes-list" *ngIf="pacientes.length > 0">
+    <h3>Lista de Pacientes</h3>
+    <!-- Filtro -->
+    <div class="filtro-section">
+      <div class="filtro-input">
+        <label for="filtroPacientes">Buscar pacientes:</label>
+        <input 
+          type="text" 
+          id="filtroPacientes" 
+          [(ngModel)]="filtroPacientes" 
+          placeholder="Buscar por nombre, obra social, teléfono, domicilio, localidad..."
+          class="filtro-input-field"
+        >
+      </div>
+    </div>
+    
+    <div class="loading" *ngIf="loading">
+      Cargando pacientes...
+    </div>
+      
+   <div class="vista-toggle">
+        <label class="switch">
+          <input type="checkbox" [(ngModel)]="vistaReducida">
+          <span class="slider round"></span>
+        </label>
+        <span class="switch-label">
+          {{ vistaReducida ? 'Vista reducida' : 'Vista completa' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="pacientes-grid" *ngIf="!loading">
+      <div 
+        class="paciente-card" 
+        [ngClass]="{ 'paciente-card-reducida': vistaReducida }"
+        *ngFor="let paciente of pacientes | filtroPacientes:filtroPacientes"
+      >
+        <!-- Vista reducida -->
+        <ng-container *ngIf="vistaReducida; else vistaCompleta">
+          <div class="paciente-mini">
+            <span class="mini-nombre">{{ paciente.nombre }}</span>
+            <span class="mini-obra">{{ paciente.obrasocial }}</span>
+            <span class="mini-seccion seccion-badge" [class]="paciente.seccion.toLowerCase()">
+              {{ paciente.seccion }}
+            </span>
+          </div>
+        </ng-container>
+
+        <!-- Vista completa -->
+        <ng-template #vistaCompleta>
+          <div class="paciente-header">
+            <h4>{{ paciente.nombre }}</h4>
+            <span class="seccion-badge" [class]="paciente.seccion.toLowerCase()">
+              {{ paciente.seccion }}
+            </span>
+          </div>
+          <div class="paciente-info">
+            <p><strong>Obra Social:</strong> {{ paciente.obrasocial }}</p>
+            <p><strong>Teléfono:</strong> {{ paciente.telefono }}</p>
+            <p><strong>Domicilio:</strong> {{ paciente.domicilio }}</p>
+            <p><strong>Localidad:</strong> {{ paciente.localidad || 'No especificada' }}</p>
+            <p><strong>Fecha Nac.:</strong> {{ paciente.fechanacimiento | date:'dd/MM/yyyy' }}</p>
+          </div>
+          <div class="paciente-actions">
+            <button class="btn-pdf" (click)="verPdfs(paciente.uid)">📄 PDFs</button>
+            <button class="btn-edit" (click)="editarPaciente(paciente)">Editar</button>
+            <button class="btn-delete" (click)="eliminarPaciente(paciente.uid)">Eliminar</button>
+          </div>
+        </ng-template>
+      </div>
+    
+    <div class="no-pacientes" *ngIf="!loading && pacientes.length === 0">
+      No hay pacientes registrados.
+    </div>
+  </div>
+</div> 
